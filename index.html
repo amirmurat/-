@@ -29,7 +29,7 @@ h4{font-size:17px;margin:16px 0 4px}
 .back{border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer;padding:8px 4px;font-size:16px}
 .brand{font-weight:650;font-size:16px;margin-right:auto}
 .themeb{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:10px;height:38px;padding:0 12px;cursor:pointer;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:26px 18px calc(60px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:26px 18px calc(130px + env(safe-area-inset-bottom))}
 .mute{color:var(--mute)}.small{font-size:14.5px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .btn{display:block;width:100%;font-weight:600;font-size:17px;min-height:54px;padding:12px 20px;border-radius:14px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer;text-align:center;line-height:1.3}
@@ -87,6 +87,7 @@ main{max-width:720px;margin:0 auto;padding:26px 18px calc(60px + env(safe-area-i
 .why{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--okbg);font-size:16.5px}
 .why.bad{background:var(--badbg)}
 .why strong{display:block;margin-bottom:4px;color:var(--ok)}.why.bad strong{color:var(--bad)}
+.unc{display:block;font-size:14px;color:var(--warn);margin:0 0 6px}
 .read{display:block;margin-top:10px;color:var(--acc);font-weight:600;text-decoration:none;font-size:15.5px}
 .timer{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}.timer.low{color:var(--bad)}
 .qgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
@@ -145,6 +146,7 @@ let ST=ls.get("mk3-stats",{}),BEST=ls.get("mk3-best",{}),RD=ls.get("mk4-read",{}
 const save=()=>{ls.set("mk3-stats",ST);ls.set("mk3-best",BEST);ls.set("mk4-read",RD)};
 const st=id=>ST[id]||{n:0,c:0,w:0,s:0};
 const isMiss=id=>{const s=st(id);return s.w>0&&s.s<2};
+const okAns=(q,n)=>n===q.a||(q.acc||[]).includes(n),isRight=(q,m)=>m===q.a||(q.acc||[]).includes(m);
 const missIds=()=>Q.filter(q=>isMiss(q.id)).map(q=>q.id);
 function record(id,ok){const s={...st(id)};s.n++;if(ok){s.c++;s.s++}else{s.w++;s.s=0}ST[id]=s;save()}
 
@@ -178,7 +180,7 @@ function home(){
  <p class="label">Final practice</p><div class="list">
  ${TESTS.filter(t=>t.rk).map(t=>`<button class="item" data-test="${esc(t.key)}"><span class="num">${esc(t.name.slice(-1))}</span><span class="tx"><b>${esc(t.name)}: full midterm</b><span>${t.ids.length} questions${BEST[t.key]!==undefined?` · best ${BEST[t.key]}/${t.ids.length}`:""}</span></span><span class="go">›</span></button>`).join("")}
  <button class="item" data-act="all"><span class="num">∑</span><span class="tx"><b>All ${Q.length} questions</b><span>Shows your weakest lectures at the end${BEST.ALL!==undefined?` · best ${BEST.ALL}/${Q.length}`:""}</span></span><span class="go">›</span></button>
- <button class="item" data-act="mix"><span class="num">⏱</span><span class="tx"><b>Exam simulation</b><span>20 random questions, 30 minutes, answers at the end</span></span><span class="go">›</span></button>
+ <button class="item" data-act="mix"><span class="num">⏱</span><span class="tx"><b>Exam simulation</b><span>30 random questions, 60 minutes, one try, answers at the end</span></span><span class="go">›</span></button>
  <button class="item" data-act="weekly"><span class="num">≡</span><span class="tx"><b>Weekly tests</b><span>${TESTS.filter(t=>!t.rk).length} short tests from Moodle</span></span><span class="go" id="wkgo">${WK?"⌄":"›"}</span></button>
  <div class="sub ${WK?"open":""}">${TESTS.filter(t=>!t.rk).map(t=>`<button class="item" data-test="${esc(t.key)}" style="padding-left:62px"><span class="tx"><b>${esc(t.name)}</b><span>${t.ids.length} questions${BEST[t.key]!==undefined?` · best ${BEST[t.key]}/${t.ids.length}`:""}</span></span><span class="go">›</span></button>`).join("")}</div>
  </div>
@@ -222,8 +224,8 @@ function runner(){
   ${R.key==="ALL"?weakList(R.deck,R.res):""}`;return}
  const id=R.deck[R.i],q=byId[id],a=R.res[R.i],pk=R.pick[R.i];
  v.innerHTML=`<p class="eyebrow">${esc(R.title)}</p><div class="meta" style="margin-top:2px"><span>Question ${R.i+1} of ${R.deck.length}</span><span>${esc(src(q.s))}</span></div><div class="prog"><i style="width:${R.i/R.deck.length*100}%"></i></div>
- <p class="q">${esc(q.q)}</p><div class="opts">${P(id).map((m,n)=>`<button class="opt ${a!==undefined&&m===q.a?"right":""} ${a!==undefined&&m===pk&&m!==q.a?"pick":""} ${a===undefined&&R.sel===m?"sel":""}" data-o="${n}" ${a!==undefined?"disabled":""}><b class="nw">${LET[n]}</b><span>${esc(q.o[m])}</span></button>`).join("")}</div>
- ${a!==undefined?`<div class="why ${a?"":"bad"}"><strong>${a?"Correct":"Not quite. The answer is "+L(id,q.a)}</strong>${esc(q.ee)}${a?"":readLink(q)}</div>
+ <p class="q">${esc(q.q)}</p><div class="opts">${P(id).map((m,n)=>`<button class="opt ${a!==undefined&&isRight(q,m)?"right":""} ${a!==undefined&&m===pk&&!isRight(q,m)?"pick":""} ${a===undefined&&R.sel===m?"sel":""}" data-o="${n}" ${a!==undefined?"disabled":""}><b class="nw">${LET[n]}</b><span>${esc(q.o[m])}</span></button>`).join("")}</div>
+ ${a!==undefined?`<div class="why ${a?"":"bad"}"><strong>${a?"Correct":"Not quite. The answer is "+(q.acc?q.acc.map(x=>L(id,x)).join(" or "):L(id,q.a))}</strong>${q.u?`<span class="unc nw">Moodle did not confirm this key${q.acc?", so both answers count":""}.</span>`:""}${esc(q.ee)}${a?"":readLink(q)}</div>
  <div class="actions"><button class="btn" data-act="next">${R.i+1<R.deck.length?"Next question →":"See the result"}</button></div>`:`<div class="actions"><button class="btn" data-act="check" ${R.sel===undefined?"disabled":""}>Check answer</button></div><p class="mute small center" style="margin-top:10px">Tap a word to translate it. Tap the letter or empty space to choose.</p>`}`;
  if(a!==undefined){const b=v.querySelector("[data-act=next]");b.focus({preventScroll:true});if(R.justAns){R.justAns=0;v.querySelector(".why").scrollIntoView({behavior:"smooth",block:"nearest"})}}
 }
@@ -237,12 +239,12 @@ function examView(){
 }
 const fmt=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
 function tickFn(){if(!E||E.done){clearInterval(tick);return}const left=E.end-Date.now();if(left<=0){finishExam();return}const el=$("tm");if(el){el.textContent=fmt(left);el.classList.toggle("low",left<120000)}}
-function finishExam(){if(!E||E.done)return;E.done=true;modal("");clearInterval(tick);E.deck.forEach((id,n)=>record(id,E.ans[n]===byId[id].a));const ok=E.deck.filter((id,n)=>E.ans[n]===byId[id].a).length;if(E.key&&(BEST[E.key]===undefined||ok>BEST[E.key])){BEST[E.key]=ok;save()}if(view==="quiz")render()}
-function examResult(){const ok=E.deck.filter((id,n)=>E.ans[n]===byId[id].a).length,n=E.deck.length,res=E.deck.map((id,k)=>E.ans[k]===byId[id].a);
+function finishExam(){if(!E||E.done)return;E.done=true;modal("");clearInterval(tick);E.deck.forEach((id,n)=>record(id,okAns(byId[id],E.ans[n])));const ok=E.deck.filter((id,n)=>okAns(byId[id],E.ans[n])).length;if(E.key&&(BEST[E.key]===undefined||ok>BEST[E.key])){BEST[E.key]=ok;save()}if(view==="quiz")render()}
+function examResult(){const ok=E.deck.filter((id,n)=>okAns(byId[id],E.ans[n])).length,n=E.deck.length,res=E.deck.map((id,k)=>okAns(byId[id],E.ans[k]));
  $("view").innerHTML=`<div class="center"><p class="eyebrow">${esc(E.title)}</p><p class="score">${ok} / ${n}</p><p class="mute" style="margin:0">${Math.round(ok/n*100)}% correct</p></div>
  <div class="actions"><button class="btn" data-act="home">Back to the plan</button>${ok<n?`<button class="btn ghost" data-act="mstart">Fix the mistakes</button>`:""}</div>
  ${weakList(E.deck,res)}
- <details class="topics"><summary>Review every answer</summary>${E.deck.map((id,k)=>{const q=byId[id],a=E.ans[k],good=a===q.a;return`<div class="rev"><div class="meta"><span>${k+1}. ${esc(src(q.s))}</span><strong style="color:var(${good?"--ok":"--bad"})">${good?"Correct":"Wrong"}</strong></div><p class="q">${esc(q.q)}</p>${!good?`<p class="small" style="margin:4px 0">Your answer: ${a===undefined?"no answer":esc(q.o[a])}</p>`:""}<p class="small" style="margin:4px 0"><b>Correct: ${esc(q.o[q.a])}</b></p><p class="small mute" style="margin:4px 0">${esc(q.ee)}</p>${good?"":readLink(q)}</div>`}).join("")}</details>`;
+ <details class="topics"><summary>Review every answer</summary>${E.deck.map((id,k)=>{const q=byId[id],a=E.ans[k],good=okAns(q,a);return`<div class="rev"><div class="meta"><span>${k+1}. ${esc(src(q.s))}</span><strong style="color:var(${good?"--ok":"--bad"})">${good?"Correct":"Wrong"}</strong></div><p class="q">${esc(q.q)}</p>${!good?`<p class="small" style="margin:4px 0">Your answer: ${a===undefined?"no answer":esc(q.o[a])}</p>`:""}<p class="small" style="margin:4px 0"><b>Correct: ${(q.acc||[q.a]).map(x=>esc(q.o[x])).join(" / ")}</b>${q.u?` <span class="unc nw">(key not confirmed)</span>`:""}</p><p class="small mute" style="margin:4px 0">${esc(q.ee)}</p>${good?"":readLink(q)}</div>`}).join("")}</details>`;
 }
 function modal(html){$("modal").innerHTML=html?`<div class="modal" data-act="unmodal"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`:"";if(html)wrapWords($("modal"))}
 
@@ -287,7 +289,7 @@ document.addEventListener("click",e=>{
  if(d.o!==undefined&&R&&R.res[R.i]===undefined){R.sel=P(R.deck[R.i])[+d.o];render();return}
  if(d.eo!==undefined&&E&&!E.done){E.ans[E.i]=P(E.deck[E.i])[+d.eo];render();return}
  if(d.qn!==undefined&&E&&!E.done){E.i=+d.qn;render();return}
- ({check(){if(!R||R.sel===undefined||R.res[R.i]!==undefined)return;const id=R.deck[R.i],n=R.sel,ok=n===byId[id].a;R.res[R.i]=ok;R.pick[R.i]=n;R.sel=undefined;R.justAns=1;record(id,ok);render()},
+ ({check(){if(!R||R.sel===undefined||R.res[R.i]!==undefined)return;const id=R.deck[R.i],n=R.sel,ok=okAns(byId[id],n);R.res[R.i]=ok;R.pick[R.i]=n;R.sel=undefined;R.justAns=1;record(id,ok);render()},
   theme(){TH=THEMES[(THEMES.findIndex(t=>t[0]===TH)+1)%3][0];ls.set("mk3-theme",TH);applyTheme()},
   home(){if(E&&!E.done){modal(`<h3>Leave the exam?</h3><p class="mute">Your answers in this attempt will be lost.</p><div class="actions"><button class="btn" data-act="unmodal">Stay</button><button class="btn quiet" data-act="forcehome">Leave</button></div>`);return}R=null;E=null;clearInterval(tick);show("home")},
   forcehome(){modal("");R=null;E=null;clearInterval(tick);show("home")},
@@ -296,7 +298,7 @@ document.addEventListener("click",e=>{
   weekly(){WK=!WK;render()},
   rnext(){RK++;show("read")},rprev(){RK--;show("read")},
   all(){startRun(Q.map(q=>q.id),"All questions","ALL")},
-  mix(){startExam(shuffle(Q.map(q=>q.id)).slice(0,20),"Exam simulation",30,null)},
+  mix(){startExam(shuffle(Q.map(q=>q.id)).slice(0,30),"Exam simulation",60,null)},
   next(){R.i++;R.sel=undefined;render();scrollTo({top:0,behavior:"smooth"})},
   again(){R.i=0;R.res=[];R.pick=[];R.deck=R.key==="MISS"?shuffle(missIds()):shuffle(R.deck);mkPerm(R.deck);render();scrollTo(0,0)},
   mstart(){const ids=missIds();if(!ids.length){show("home");return}startRun(ids,"Fix your mistakes","MISS")},
