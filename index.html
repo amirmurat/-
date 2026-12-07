@@ -355,7 +355,7 @@ function hist(){const h=HIST[HV];if(!h){show("home");return}const ok=h.res.filte
 
 /* reader: one topic per screen */
 function read(){
- const l=K.find(x=>x.id===RL),k=RK,p=l.parts[k],last=k===l.parts.length-1,n=lecQs(l.id).length,li=K.indexOf(l),nl=K[li+1],key=l.id+"/"+k,tq=qsFor(key).length,isRead=!!TRD[key]||(RD[l.id]||0)>k,focus=FOCUS===key,ru=KRU[li]&&KRU[li][k];
+ const l=K.find(x=>x.id===RL),k=RK,p=l.parts[k],last=k===l.parts.length-1,n=lecQs(l.id).length,li=K.indexOf(l),nl=K[li+1],key=l.id+"/"+k,tq=qsFor(key).length,isRead=!!TRD[key]||(RD[l.id]||0)>k,focus=FOCUS===key||weakTopics().some(w=>w.key===key),ru=KRU[li]&&KRU[li][k];
  const after=!last?"next topic":n?"lecture quiz":nl?"next lecture":"plan";
  const primary=focus&&tq?`<button class="btn" data-chk="${key}">Done reading · test me (${tq} question${tq===1?"":"s"})</button>`:focus?`<button class="btn" data-rdone="${key}">Done reading</button>`:`<button class="btn" data-rdone="${key}">✓ I've read it · ${after} →</button>`;
  $("view").innerHTML=`${HINT?`<div class="tipbox nw"><span><i>Tap</i> or hover over any word to see it in Russian. Underlined terms translate as a whole phrase.</span><button data-act="hint" aria-label="Hide">✕</button></div>`:""}
@@ -451,7 +451,7 @@ document.addEventListener("click",e=>{
  if(d.lec){openRead(d.lec);return}
  if(d.focus){const [l,k]=d.focus.split("/");openRead(l,+k);FOCUS=d.focus;render();return}
  if(d.chk){markRead(d.chk);const {l,p}=partOf(d.chk);startRun(qsFor(d.chk),"Check: "+p.h,"top:"+d.chk);R.coach=1;return}
- if(d.rdone){markRead(d.rdone);const {l,i}=partOf(d.rdone);if(FOCUS===d.rdone){show("home");return}if(i<l.parts.length-1){RK=i+1;show("read");return}const n=lecQs(l.id).length,nl=K[K.indexOf(l)+1];if(n){startRun(lecQs(l.id),l.title+" quiz",quizKey(l),nl?.id);return}if(nl){openRead(nl.id);return}show("home");return}
+ if(d.rdone){markRead(d.rdone);const {l,i}=partOf(d.rdone);if(FOCUS===d.rdone||weakTopics().some(w=>w.key===d.rdone)){FOCUS=null;show("home");return}if(i<l.parts.length-1){RK=i+1;show("read");return}const n=lecQs(l.id).length,nl=K[K.indexOf(l)+1];if(n){startRun(lecQs(l.id),l.title+" quiz",quizKey(l),nl?.id);return}if(nl){openRead(nl.id);return}show("home");return}
  if(d.wexp){WEXP=WEXP===d.wexp?null:d.wexp;render();return}
  if(d.readat){const [l,k]=d.readat.split("/");openRead(l,+k);return}
  if(d.redo){startRun(d.redo.split(","),"Practice weak questions",null);return}
